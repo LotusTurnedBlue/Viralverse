@@ -38,15 +38,12 @@ def download_or_fallback(title, link):
             pass
 
     # If still no image → create fallback
-    if img_data is None:
+        if img_data is None:
         print("⚠ No thumbnail found → Creating fallback image.")
 
-        # Create 1200 x 675 fallback image
         img = Image.new("RGB", (1200, 675), color=(30, 30, 30))
         draw = ImageDraw.Draw(img)
 
-        # Text on fallback
-        font = None
         try:
             font = ImageFont.truetype("arial.ttf", 48)
         except:
@@ -54,7 +51,11 @@ def download_or_fallback(title, link):
 
         txt = title[:40] + "..."
 
-        w, h = draw.textsize(txt, font=font)
+        # Use textbbox instead of textsize
+        bbox = draw.textbbox((0, 0), txt, font=font)
+        w = bbox[2] - bbox[0]
+        h = bbox[3] - bbox[1]
+
         draw.text(
             ((1200 - w) / 2, (675 - h) / 2),
             txt,
@@ -62,10 +63,10 @@ def download_or_fallback(title, link):
             font=font
         )
 
-        # Save to BytesIO
         buf = BytesIO()
         img.save(buf, format="JPEG", quality=85)
         return buf.getvalue()
+
 
     return img_data
 
