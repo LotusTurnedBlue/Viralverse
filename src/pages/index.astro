@@ -1,0 +1,45 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import ArticleCard from "../components/ArticleCard.astro";
+import CategoryMenu from "../components/CategoryMenu.astro";
+import { glob } from "astro/loaders";
+
+const dailyPosts = await glob("../content/daily/*.md");
+const explainers = await glob("../content/explainers/*.md");
+
+// sort by date
+dailyPosts.sort((a, b) => new Date(b.frontmatter.pubDate) - new Date(a.frontmatter.pubDate));
+explainers.sort((a, b) => new Date(b.frontmatter.pubDate) - new Date(a.frontmatter.pubDate));
+---
+
+<MainLayout title="ViralVerse – Daily Viral Trends">
+  <CategoryMenu />
+
+  <h1 class="text-3xl font-bold mt-8 mb-4">🔥 Daily Viral Highlights</h1>
+
+  <section class="grid grid-cols-1 gap-6">
+    {dailyPosts.slice(0, 5).map((post) => (
+      <ArticleCard 
+        title={post.frontmatter.title}
+        image={post.frontmatter.image}
+        date={post.frontmatter.pubDate}
+        category="Daily Highlights"
+        link={post.url}
+      />
+    ))}
+  </section>
+
+  <h2 class="text-2xl font-bold mt-12 mb-4">📌 Latest Explainers</h2>
+
+  <section class="grid grid-cols-1 gap-6">
+    {explainers.slice(0, 6).map((post) => (
+      <ArticleCard 
+        title={post.frontmatter.title}
+        image={post.frontmatter.image}
+        date={post.frontmatter.pubDate}
+        category="Explainer"
+        link={post.url}
+      />
+    ))}
+  </section>
+</MainLayout>

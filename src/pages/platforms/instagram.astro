@@ -1,0 +1,25 @@
+---
+import CategoryLayout from "../../layouts/CategoryLayout.astro";
+import ArticleCard from "../../components/ArticleCard.astro";
+import { glob } from "astro/loaders";
+
+const platform = "instagram"; // <-- CHANGE PER FILE
+const posts = await glob(`../../content/platforms/${platform}/*.md`);
+
+posts.sort((a, b) => new Date(b.frontmatter.pubDate) - new Date(a.frontmatter.pubDate));
+---
+
+<CategoryLayout
+  title={platform.toUpperCase() + " Trending"}
+  description={`Latest viral content from ${platform}, updated daily.`}
+>
+  {posts.map((post) => (
+    <ArticleCard
+      title={post.frontmatter.title}
+      image={post.frontmatter.image}
+      date={post.frontmatter.pubDate}
+      category={platform}
+      link={post.url}
+    />
+  ))}
+</CategoryLayout>

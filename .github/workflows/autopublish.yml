@@ -1,0 +1,112 @@
+name: ViralVerse Daily Automation
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # Runs every day at 7:30 AM IST
+  workflow_dispatch:      # Allow manual run
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+
+    # ------------------------------------------------------
+    # STEP 1 — Checkout repository
+    # ------------------------------------------------------
+    - name: Checkout Repo
+      uses: actions/checkout@v4
+
+    # ------------------------------------------------------
+    # STEP 2 — Install Python
+    # ------------------------------------------------------
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    # ------------------------------------------------------
+    # STEP 3 — Install Python dependencies
+    # ------------------------------------------------------
+    - name: Install Python packages
+      run: |
+        python -m pip install --upgrade pip
+        pip install requests beautifulsoup4 feedparser lxml markdownify selenium pillow python-frontmatter python-slugify
+
+    # ------------------------------------------------------
+    # STEP 4 — Install Chromium & Chromedriver for Selenium
+    # ------------------------------------------------------
+    - name: Install Chromium
+      run: |
+        sudo apt update
+        sudo apt install -y chromium-browser chromium-chromedriver
+
+    - name: Link chromedriver
+      run: sudo ln -s /usr/bin/chromedriver /usr/local/bin/chromedriver || true
+
+    # ------------------------------------------------------
+    # STEP 5 — Install Node for Astro
+    # ------------------------------------------------------
+    - name: Setup Node
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+
+    - name: Install Node dependencies
+      run: npm install
+
+    # ------------------------------------------------------
+    # STEP 6 — Install OLLAMA (Local AI Model)
+    # ------------------------------------------------------
+    - name: Install Ollama
+      run: |
+        curl -fsSL https://ollama.com/install.sh | sh
+        sleep 5
+        ollama pull llama3.1
+
+    # ------------------------------------------------------
+    # STEP 7 — RUN THE COMPLETE AI PIPELINE
+    # ------------------------------------------------------
+    - name: Run Scraper
+      run: python scripts/scraper.py
+
+    - name: Run Categorizer
+      run: python scripts/categorizer.py
+
+    - name: Run Image Generator
+      run: python scripts/image_upscale.py
+
+    - name: Run AI Generator
+      run: python scripts/generator.py
+
+    - name: Build Markdown Posts
+      run: python scripts/build_posts.py
+
+    - name: Final Publishing Cleanup
+      run: python scripts/publish.py
+
+    # ------------------------------------------------------
+    # STEP 8 — BUILD ASTRO SITE
+    # ------------------------------------------------------
+    - name: Astro Build
+      run: npm run build
+
+    # ------------------------------------------------------
+    # STEP 9 — Deploy to GitHub Pages
+    # ------------------------------------------------------
+    - name: Deploy to GitHub Pages
+      uses: JamesIves/github-pages-deploy-action@v4
+      with:
+        branch: gh-pages
+        folder: dist
+
+    # ------------------------------------------------------
+    # STEP 10 — Commit updated content
+    # ------------------------------------------------------
+    - name: Commit and Push Updated Content
+      run: |
+        git config user.name "ViralVerse Bot"
+        git config user.email "bot@viralverse.ai"
+        git add .
+        git commit -m "Daily auto-update" || echo "No changes to commit"
+        git push origin main || true

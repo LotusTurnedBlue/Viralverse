@@ -1,0 +1,20 @@
+---
+const { title, image, link, date, category } = Astro.props;
+---
+
+<a href={link} class="block bg-white rounded-xl overflow-hidden shadow hover:shadow-lg transition">
+  
+  <img src={image} alt={title} class="w-full h-56 object-cover" />
+
+  <div class="p-4">
+
+    <span class="text-xs uppercase text-purple-600 font-bold">{category}</span>
+
+    <h2 class="text-lg font-semibold mt-1 mb-2">
+      {title}
+    </h2>
+
+    <p class="text-gray-500 text-xs">{date}</p>
+  </div>
+
+</a>

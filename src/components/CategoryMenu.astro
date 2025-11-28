@@ -1,0 +1,29 @@
+---
+const categories = [
+  "entertainment",
+  "bollywood",
+  "tech",
+  "gaming",
+  "memes",
+  "sports",
+  "cricket",
+  "fashion",
+  "viral"
+];
+---
+
+<div class="flex overflow-x-auto gap-4 py-3 px-1 scrollbar-hide">
+
+  {categories.map(cat => (
+    <a href={`/categories/${cat}`} class="px-4 py-2 bg-white border border-gray-200 rounded-full shadow text-sm hover:bg-purple-600 hover:text-white transition whitespace-nowrap">
+      {cat.charAt(0).toUpperCase() + cat.slice(1)}
+    </a>
+  ))}
+
+</div>
+
+<style>
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+</style>

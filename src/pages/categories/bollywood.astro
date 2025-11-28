@@ -1,0 +1,24 @@
+---
+import CategoryLayout from "../../layouts/CategoryLayout.astro";
+import ArticleCard from "../../components/ArticleCard.astro";
+import { glob } from "astro/loaders";
+
+const category = "bollywood"; // <-- CHANGE THIS PER FILE
+const posts = await glob(`../../content/categories/${category}/*.md`);
+posts.sort((a, b) => new Date(b.frontmatter.pubDate) - new Date(a.frontmatter.pubDate));
+---
+
+<CategoryLayout 
+  title={category.charAt(0).toUpperCase() + category.slice(1) + " Trends"}
+  description={`Latest viral trends in ${category}, updated daily.`}
+>
+  {posts.map((post) => (
+    <ArticleCard 
+      title={post.frontmatter.title}
+      image={post.frontmatter.image}
+      date={post.frontmatter.pubDate}
+      category={category}
+      link={post.url}
+    />
+  ))}
+</CategoryLayout>

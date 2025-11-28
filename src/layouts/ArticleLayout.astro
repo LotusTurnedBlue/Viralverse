@@ -1,0 +1,65 @@
+---
+import "../components/Header.astro";
+import "../components/Footer.astro";
+
+const {
+  title,
+  description,
+  pubDate,
+  category = "Trending",
+  image,
+} = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{title} – ViralVerse</title>
+    <meta name="description" content={description} />
+
+    <!-- Google Discover meta -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Article Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "{title}",
+      "description": "{description}",
+      "datePublished": "{pubDate}",
+      "image": "{image}",
+      "author": { "@type": "Person", "name": "ViralVerse AI" },
+      "publisher": {
+        "@type": "Organization",
+        "name": "ViralVerse",
+        "logo": { "@type": "ImageObject", "url": "/logo.png" }
+      }
+    }
+    </script>
+  </head>
+
+  <body class="bg-white text-gray-900 font-sans">
+    <Header />
+
+    <main class="max-w-3xl mx-auto px-4 py-6">
+
+      <img src={image} alt={title} class="rounded-xl mb-6 shadow-md w-full" />
+
+      <h1 class="text-3xl font-bold mb-3">{title}</h1>
+      <p class="text-gray-500 text-sm mb-6">{pubDate} • {category}</p>
+
+      <article class="prose prose-lg max-w-none">
+        <slot />
+      </article>
+
+    </main>
+
+    <Footer />
+  </body>
+</html>
